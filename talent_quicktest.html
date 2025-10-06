@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dein Talent-Check</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 40px;
+      text-align: center;
+    }
+    .header h1 {
+      font-size: 3em;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+    }
+    .header p {
+      font-size: 1.3em;
+      opacity: 0.95;
+      margin-bottom: 20px;
+    }
+    .timer {
+      background: rgba(255,255,255,0.2);
+      padding: 12px 30px;
+      border-radius: 15px;
+      display: inline-block;
+      font-size: 1.8em;
+      font-weight: bold;
+    }
+    .content {
+      padding: 50px;
+    }
+    .intro {
+      background: #f8f9ff;
+      padding: 30px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+      border-left: 5px solid #667eea;
+    }
+    .intro h2 {
+      color: #667eea;
+      margin-bottom: 20px;
+      font-size: 2em;
+    }
+    .intro-list {
+      list-style: none;
+      padding: 0;
+    }
+    .intro-list li {
+      padding: 12px 0;
+      font-size: 1.15em;
+      line-height: 1.6;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .intro-number {
+      background: #667eea;
+      color: white;
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+    .step {
+      display: none;
+    }
+    .step.active {
+      display: block;
+      animation: fadeIn 0.4s;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .situation-card {
+      background: #f8f9ff;
+      padding: 30px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+      border: 3px solid #667eea;
+    }
+    .situation-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+    .situation-number {
+      background: #667eea;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 1.2em;
+    }
+    .situation-title {
+      font-size: 1.6em;
+      color: #333;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .option-card {
+      background: white;
+      border: 3px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+    }
+    .option-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .option-card.selected {
+      border-width: 4px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    .option-card.red { border-color: #e0e0e0; }
+    .option-card.red.selected { 
+      border-color: #e74c3c;
+      background: #ffe8e6;
+    }
+    .option-card.yellow { border-color: #e0e0e0; }
+    .option-card.yellow.selected { 
+      border-color: #f39c12;
+      background: #fff4e6;
+    }
+    .option-card.green { border-color: #e0e0e0; }
+    .option-card.green.selected { 
+      border-color: #27ae60;
+      background: #e6f7ed;
+    }
+    .option-card.blue { border-color: #e0e0e0; }
+    .option-card.blue.selected { 
+      border-color: #3498db;
+      background: #e6f3fb;
+    }
+    .option-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+    .option-badge.red { background: #e74c3c; }
+    .option-badge.yellow { background: #f39c12; }
+    .option-badge.green { background: #27ae60; }
+    .option-badge.blue { background: #3498db; }
+    .option-text {
+      font-size: 1.1em;
+      line-height: 1.5;
+      color: #333;
+    }
+    .button-container {
+      display: flex;
+      gap: 15px;
+      margin-top: 40px;
+      justify-content: center;
+    }
+    .btn {
+      padding: 18px 50px;
+      font-size: 1.3em;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: bold;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .progress-bar {
+      height: 10px;
+      background: #e0e0e0;
+      border-radius: 10px;
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      transition: width 0.3s;
+    }
+    .result {
+      text-align: center;
+    }
+    .result-chart {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 25px;
+      margin: 40px 0;
+    }
+    .result-item {
+      padding: 30px;
+      border-radius: 15px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .result-item.red { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); }
+    .result-item.yellow { background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%); }
+    .result-item.green { background: linear-gradient(135deg, #27ae60 0%, #229954 100%); }
+    .result-item.blue { background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); }
+    .result-item h4 {
+      font-size: 1.6em;
+      margin-bottom: 15px;
+    }
+    .result-score {
+      font-size: 3.5em;
+      font-weight: bold;
+      margin: 15px 0;
+    }
+    .result-bar {
+      background: rgba(255,255,255,0.3);
+      height: 12px;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 15px;
+    }
+    .result-bar-fill {
+      height: 100%;
+      background: white;
+      border-radius: 6px;
+      transition: width 0.6s;
+    }
+    .interpretation {
+      background: #f8f9ff;
+      padding: 40px;
+      border-radius: 15px;
+      margin-top: 40px;
+      text-align: left;
+    }
+    .interpretation h3 {
+      color: #667eea;
+      margin-bottom: 20px;
+      font-size: 2em;
+    }
+    .interpretation p {
+      font-size: 1.15em;
+      line-height: 1.8;
+      margin-bottom: 20px;
+    }
+    .top-type {
+      font-size: 5em;
+      margin: 25px 0;
+    }
+    .warning-text {
+      color: #e74c3c;
+      font-size: 1.1em;
+      margin-top: 20px;
+      padding: 15px;
+      background: #ffe8e6;
+      border-radius: 10px;
+      display: none;
+    }
+    .warning-text.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🎯 Dein Talent-Check</h1>
+      <p>Finde heraus, welche Stärken in dir stecken!</p>
+      <div class="timer" id="timer">⏱️ 10:00</div>
+    </div>
+    <div class="content">
+      <!-- Intro Step -->
+      <div class="step active" id="step-intro">
+        <div class="intro">
+          <h2>So geht's:</h2>
+          <ul class="intro-list">
+            <li>
+              <span class="intro-number">1</span>
+              <span>Du bekommst <strong>8 Situationen</strong></span>
+            </li>
+            <li>
+              <span class="intro-number">2</span>
+              <span>Bei jeder wählst du aus <strong>4 Möglichkeiten</strong> - welche passt am besten zu dir?</span>
+            </li>
+            <li>
+              <span class="intro-number">3</span>
+              <span>Du <strong>MUSST eine Antwort wählen</strong> - auch wenn mehrere passen würden!</span>
+            </li>
+            <li>
+              <span class="intro-number">4</span>
+              <span>Wähle die, die <strong>AM MEISTEN</strong> zu dir passt 😊</span>
+            </li>
+            <li>
+              <span class="intro-number">5</span>
+              <span>Sei ehrlich - es gibt <strong>keine falschen Antworten!</strong></span>
+            </li>
+          </ul>
+        </div>
+        <div class="button-container">
+          <button class="btn btn-primary" onclick="startTest()">Los geht's! 🚀</button>
+        </div>
+      </div>
+
+      <!-- Questions Step -->
+      <div class="step" id="step-questions">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress" style="width: 0%"></div>
+        </div>
+        
+        <div id="situations-container"></div>
+
+        <div class="warning-text" id="warning">
+          ⚠️ Bitte wähle bei allen Situationen eine Antwort aus!
+        </div>
+
+        <div class="button-container">
+          <button class="btn btn-primary" id="nextBtn" onclick="showResults()">Ergebnis anzeigen! 🎉</button>
+        </div>
+      </div>
+
+      <!-- Results Step -->
+      <div class="step" id="step-results">
+        <div class="result">
+          <h2 style="font-size: 2.8em; margin-bottom: 15px;">Dein Ergebnis</h2>
+          <p style="font-size: 1.3em; color: #666;">So tickst du!</p>
+          
+          <div class="result-chart">
+            <div class="result-item red">
+              <h4>🔥 Macher</h4>
+              <div class="result-score" id="score-dominant">0</div>
+              <div class="result-bar">
+                <div class="result-bar-fill" id="bar-dominant"></div>
+              </div>
+            </div>
+            <div class="result-item yellow">
+              <h4>⭐ Spaß</h4>
+              <div class="result-score" id="score-initiativ">0</div>
+              <div class="result-bar">
+                <div class="result-bar-fill" id="bar-initiativ"></div>
+              </div>
+            </div>
+            <div class="result-item green">
+              <h4>💚 Team</h4>
+              <div class="result-score" id="score-stetig">0</div>
+              <div class="result-bar">
+                <div class="result-bar-fill" id="bar-stetig"></div>
+              </div>
+            </div>
+            <div class="result-item blue">
+              <h4>🎯 Genau</h4>
+              <div class="result-score" id="score-gewissenhaft">0</div>
+              <div class="result-bar">
+                <div class="result-bar-fill" id="bar-gewissenhaft"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="interpretation" id="interpretation"></div>
+
+          <div class="button-container">
+            <button class="btn btn-primary" onclick="resetTest()">Nochmal machen 🔄</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let startTime;
+    let timerInterval;
+    const answers = {};
+
+    const situations = [
+      {
+        title: "In der Gruppenarbeit bin ich meistens derjenige, der...",
+        options: [
+          { text: "die Führung übernimmt und sagt, was gemacht werden soll", type: "dominant", color: "red" },
+          { text: "coole Ideen einbringt und die Gruppe motiviert", type: "initiativ", color: "yellow" },
+          { text: "allen zuhört und dafür sorgt, dass sich alle wohlfühlen", type: "stetig", color: "green" },
+          { text: "alles genau plant und aufschreibt", type: "gewissenhaft", color: "blue" }
+        ]
+      },
+      {
+        title: "Wenn ich ein Problem habe, dann...",
+        options: [
+          { text: "packe ich es sofort an und finde schnell eine Lösung", type: "dominant", color: "red" },
+          { text: "rede ich mit Freunden darüber und suche gemeinsam nach Ideen", type: "initiativ", color: "yellow" },
+          { text: "nehme ich mir Zeit und warte erst mal ab", type: "stetig", color: "green" },
+          { text: "analysiere ich alles genau und überlege mir verschiedene Lösungen", type: "gewissenhaft", color: "blue" }
+        ]
+      },
+      {
+        title: "Bei einem Wettbewerb ist mir am wichtigsten...",
+        options: [
+          { text: "zu gewinnen und der/die Beste zu sein", type: "dominant", color: "red" },
+          { text: "dass es Spaß macht und alle dabei Freude haben", type: "initiativ", color: "yellow" },
+          { text: "dass das Team zusammenhält und fair gespielt wird", type: "stetig", color: "green" },
+          { text: "dass ich meine beste Leistung zeige und alles richtig mache", type: "gewissenhaft", color: "blue" }
+        ]
+      },
+      {
+        title: "Mein Zimmer ist meistens...",
+        options: [
+          { text: "ziemlich chaotisch - ich habe Wichtigeres zu tun", type: "dominant", color: "red" },
+          { text: "kreativ durcheinander mit vielen coolen Sachen", type: "initiativ", color: "yellow" },
+          { text: "gemütlich und ordentlich genug", type: "stetig", color: "green" },
+          { text: "sehr aufgeräumt - alles hat seinen festen Platz", type: "gewissenhaft", color: "blue" }
+        ]
+      },
+      {
+        title: "Wenn ich Hausaufgaben mache...",
+        options: [
+          { text: "erledige ich sie schnell, damit ich was anderes machen kann", type: "dominant", color: "red" },
+          { text: "mache ich sie mit Freunden zusammen - ist lustiger", type: "initiativ", color: "yellow" },
+          { text: "nehme ich mir Zeit und mache sie in Ruhe fertig", type: "stetig", color: "green" },
+          { text: "arbeite ich sie Schritt für Schritt ab und kontrolliere alles", type: "gewissenhaft", color: "blue" }
+        ]
+      },
+      {
+        title: "In meiner Freizeit...",
+        options: [
+          { text: "probiere ich gerne neue, aufregende Sachen aus", type: "dominant", color: "red" },
+          { text: "treffe ich mich mit vielen Freunden und unternehme was", type: "initiativ", color: "yellow" },
+          { text: "entspanne ich gerne zuhause oder mit engen Freunden", type: "stetig", color: "green" },
+          { text: "widme ich mich meinen Hobbys oder lerne etwas Neues", type: "gewissenhaft", color: "blue" }
+        ]
+      },
+      {
+        title: "Wenn jemand eine andere Meinung hat als ich...",
+        options: [
+          { text: "verteidige ich meine Meinung und diskutiere gerne", type: "dominant", color: "red" },
+          { text: "versuche ich die Person zu überzeugen und mitzureißen", type: "initiativ", color: "yellow" },
+          { text: "höre ich mir die andere Meinung an und suche einen Kompromiss", type: "stetig", color: "green" },
+          { text: "überlege ich, wer mehr Argumente hat und was logischer ist", type: "gewissenhaft", color: "blue" }
+        ]
+      },
+      {
+        title: "Meine Freunde sagen über mich...",
+        options: [
+          { text: "dass ich mutig bin und immer weiß, was ich will", type: "dominant", color: "red" },
+          { text: "dass ich lustig bin und immer gute Laune verbreite", type: "initiativ", color: "yellow" },
+          { text: "dass ich ein guter Zuhörer bin und immer für sie da bin", type: "stetig", color: "green" },
+          { text: "dass ich klug bin und auf mich Verlass ist", type: "gewissenhaft", color: "blue" }
+        ]
+      }
+    ];
+
+    const interpretations = {
+      dominant: {
+        emoji: '🔥',
+        title: 'Du bist ein MACHER!',
+        text: 'Du liebst Herausforderungen und willst Sachen erreichen! Du bist gut in Führung, triffst schnelle Entscheidungen und hast keine Angst vor Risiken. Du willst gewinnen und Ergebnisse sehen!',
+        jobs: 'Unternehmer • Verkäufer • Sportler • Manager • Polizist • Projektleiter'
+      },
+      initiativ: {
+        emoji: '⭐',
+        title: 'Du bist ein SPASS-TYP!',
+        text: 'Du bist kreativ, kommunikativ und liebst es, mit Menschen zu arbeiten! Du motivierst andere, hast viele Ideen und machst die Stimmung gut. Menschen mögen dich und du kannst andere begeistern!',
+        jobs: 'Designer • YouTuber • Eventplaner • Werbung • Moderator • Verkäufer'
+      },
+      stetig: {
+        emoji: '💚',
+        title: 'Du bist ein TEAM-PLAYER!',
+        text: 'Du bist zuverlässig, geduldig und arbeitest gerne mit anderen zusammen! Du hörst gut zu, hilfst gerne und schaffst eine harmonische Atmosphäre. Auf dich kann man sich verlassen!',
+        jobs: 'Krankenpfleger • Lehrer • Sozialarbeiter • Therapeut • Erzieher • Tierarzt'
+      },
+      gewissenhaft: {
+        emoji: '🎯',
+        title: 'Du bist ein DENKER!',
+        text: 'Du bist genau, strukturiert und liebst es, Dinge zu analysieren! Du arbeitest präzise, planst gut und willst alles verstehen. Qualität ist dir wichtiger als Geschwindigkeit!',
+        jobs: 'Programmierer • Ingenieur • Buchhalter • Wissenschaftler • Architekt • Laborant'
+      }
+    };
+
+    function startTest() {
+      renderSituations();
+      document.getElementById('step-intro').classList.remove('active');
+      document.getElementById('step-questions').classList.add('active');
+      startTime = Date.now();
+      startTimer();
+    }
+
+    function renderSituations() {
+      const container = document.getElementById('situations-container');
+      container.innerHTML = '';
+      
+      situations.forEach((situation, index) => {
+        const card = document.createElement('div');
+        card.className = 'situation-card';
+        card.innerHTML = `
+          <div class="situation-header">
+            <div class="situation-number">Situation ${index + 1} von ${situations.length}</div>
+          </div>
+          <div class="situation-title">${situation.title}</div>
+          <div class="options-grid">
+            ${situation.options.map((option, optIndex) => `
+              <div class="option-card ${option.color}" data-situation="${index}" data-option="${optIndex}" onclick="selectOption(${index}, ${optIndex})">
+                <span class="option-badge ${option.color}"></span>
+                <span class="option-text">${option.text}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function selectOption(situationIndex, optionIndex) {
+      const cards = document.querySelectorAll(`[data-situation="${situationIndex}"]`);
+      cards.forEach(card => card.classList.remove('selected'));
+      
+      const selectedCard = document.querySelector(`[data-situation="${situationIndex}"][data-option="${optionIndex}"]`);
+      selectedCard.classList.add('selected');
+      
+      answers[situationIndex] = situations[situationIndex].options[optionIndex].type;
+      
+      updateProgress();
+      document.getElementById('warning').classList.remove('show');
+    }
+
+    function updateProgress() {
+      const answered = Object.keys(answers).length;
+      const progress = (answered / situations.length) * 100;
+      document.getElementById('progress').style.width = progress + '%';
+    }
+
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const remaining = Math.max(0, 600000 - elapsed);
+        const minutes = Math.floor(remaining / 60000);
+        const seconds = Math.floor((remaining % 60000) / 1000);
+        document.getElementById('timer').textContent = 
+          `⏱️ ${minutes}:${seconds.toString().padStart(2, '0')}`;
+        
+        if (remaining === 0) {
+          clearInterval(timerInterval);
+          alert('Zeit ist um! Schau dir dein Ergebnis an 😊');
+        }
+      }, 1000);
+    }
+
+    function showResults() {
+      if (Object.keys(answers).length < situations.length) {
+        document.getElementById('warning').classList.add('show');
+        document.getElementById('warning').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      clearInterval(timerInterval);
+      
+      const scores = {
+        dominant: 0,
+        initiativ: 0,
+        stetig: 0,
+        gewissenhaft: 0
+      };
+
+      Object.values(answers).forEach(type => {
+        scores[type]++;
+      });
+
+      let maxScore = 0;
+      let topType = '';
+      for (const [type, score] of Object.entries(scores)) {
+        if (score > maxScore) {
+          maxScore = score;
+          topType = type;
+        }
+      }
+
+      document.getElementById('score-dominant').textContent = scores.dominant;
+      document.getElementById('score-initiativ').textContent = scores.initiativ;
+      document.getElementById('score-stetig').textContent = scores.stetig;
+      document.getElementById('score-gewissenhaft').textContent = scores.gewissenhaft;
+
+      document.getElementById('bar-dominant').style.width = (scores.dominant / situations.length * 100) + '%';
+      document.getElementById('bar-initiativ').style.width = (scores.initiativ / situations.length * 100) + '%';
+      document.getElementById('bar-stetig').style.width = (scores.stetig / situations.length * 100) + '%';
+      document.getElementById('bar-gewissenhaft').style.width = (scores.gewissenhaft / situations.length * 100) + '%';
+
+      const interp = interpretations[topType];
+      document.getElementById('interpretation').innerHTML = `
+        <div class="top-type">${interp.emoji}</div>
+        <h3>${interp.title}</h3>
+        <p>${interp.text}</p>
+        <p><strong>Berufe, die zu dir passen könnten:</strong><br>${interp.jobs}</p>
+        <p style="color: #666; font-size: 0.95em; margin-top: 20px;">
+          💡 Das ist nur ein erster Eindruck! Sprich mit deinem Berater über deine Stärken und welche Ausbildung zu dir passt.
+        </p>
+      `;
+
+      document.getElementById('step-questions').classList.remove('active');
+      document.getElementById('step-results').classList.add('active');
+    }
+
+    function resetTest() {
+      Object.keys(answers).forEach(key => delete answers[key]);
+      document.getElementById('step-results').classList.remove('active');
+      document.getElementById('step-intro').classList.add('active');
+      document.getElementById('timer').textContent = '⏱️ 10:00';
+      document.getElementById('warning').classList.remove('show');
+    }
+  </script>
+</body>
+</html>
